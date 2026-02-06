@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Générateur de mots de passe</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #ccc; 
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: 18px;
+      padding: 20px 30px;
+      justify-content: space-between;
+      text-align: center;
+	  box-shadow: 2px 2px 5px rgba(200,200,200,0.2), -2px -2px 5px rgba(200,200,200,0.2);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .options {
+      margin-bottom: 15px;
+    }
+    label {
+      display: block;
+      margin: 6px 0;
+    }
+    input[type="number"] {
+      width: 80px;
+    }
+    .password-box {
+      display: flex;
+      margin-top: 15px;
+    }
+    .password-box input {
+      flex: 1;
+      padding: 8px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px 0 0 6px;
+    }
+    .password-box button {
+      padding: 8px 12px;
+      border: none;
+      background: #007BFF;
+      color: white;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+    }
+    .password-box button:hover {
+      background: #0056b3;
+    }
+    .btn-generate {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      background: #28a745;
+      color: white;
+      font-size: 16px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-generate:hover {
+      background: #1e7e34;
+    }
+	
+	/* Notification */
+    .notification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #323232;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    .notification.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔐 Générateur de mots de passe</h2>
+    
+    <div class="options">
+      <label>
+        Longueur :
+        <input type="number" id="length" value="12" min="4" max="32">
+      </label>
+      <label><input type="checkbox" id="lowercase" checked> Lettres minuscules (a-z)</label>
+      <label><input type="checkbox" id="uppercase" checked> Lettres majuscules (A-Z)</label>
+      <label><input type="checkbox" id="numbers" checked> Chiffres (0-9)</label>
+      <label><input type="checkbox" id="symbols"> Symboles (!@#$...)</label>
+    </div>
+
+    <button class="btn-generate" onclick="generatePassword()">Générer</button>
+
+    <div class="password-box">
+      <input type="text" id="password" >
+      <button onclick="copyPassword()">📋</button>
+    </div>
+  </div>
+    <div id="notification" class="notification">Mot de passe copié !</div>
+
+  <script>
+    function generatePassword() {
+      const length = document.getElementById("length").value;
+      const lowercase = "abcdefghijklmnopqrstuvwxyz";
+      const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const numbers = "0123456789";
+      const symbols = "!@#$%^&*()_+[]{}|;:,.<>?";
+      
+      let characters = "";
+      if (document.getElementById("lowercase").checked) characters += lowercase;
+      if (document.getElementById("uppercase").checked) characters += uppercase;
+      if (document.getElementById("numbers").checked) characters += numbers;
+      if (document.getElementById("symbols").checked) characters += symbols;
+
+      if (characters === "") {
+        showNotification("⚠️ Sélectionnez au moins une option !");
+        return;
+      }
+
+      let password = "";
+      for (let i = 0; i < length; i++) {
+        password += characters.charAt(Math.floor(Math.random() * characters.length));
+      }
+
+      document.getElementById("password").value = password;
+    }
+
+    async function copyPassword() {
+      const passwordField = document.getElementById("password");
+      if (passwordField.value === "") {
+        showNotification("⚠️ Aucun mot de passe à copier !");
+        return;
+      }
+      try {
+		  await navigator.clipboard.writeText(passwordField.value);
+		  showNotification("✅ Mot de passe copié !");
+		} catch (err) {
+		  showNotification("❌ Erreur lors de la copie !");
+		  console.error("Erreur copie:", err);
+		}
+    }
+	
+	function showNotification(message) {
+      const notification = document.getElementById("notification");
+      notification.textContent = message;
+      notification.classList.add("show");
+      setTimeout(() => {
+        notification.classList.remove("show");
+      }, 2500);
+    }
+	
+  </script>
+</body>
+</html>
